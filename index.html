@@ -33,7 +33,7 @@ input.bad,textarea.bad{border-color:var(--er)}.err{color:var(--er);font-size:14p
 .cd svg{width:100%;height:auto;display:block;background:var(--soft);border-radius:10px;color:var(--ink)}
 .cd b{display:block;margin-top:8px}.cd span{font-size:14px;color:var(--mut)}
 .pal{display:flex;border-radius:10px;overflow:hidden;margin:8px 0 4px}.pal i{flex:1;height:54px}
-.hx{display:flex;font-size:13px;color:var(--mut);gap:4px}.hx span{flex:1;text-align:center}
+.hx{display:grid;grid-template-columns:1fr 1fr;font-size:13px;color:var(--mut);gap:2px 8px}.hx span{text-align:left;overflow-wrap:anywhere}
 .row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
 .btn{font:600 16px Onest,sans-serif;padding:13px 22px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--ink);cursor:pointer;min-height:48px}
@@ -47,7 +47,7 @@ input.bad,textarea.bad{border-color:var(--er)}.err{color:var(--er);font-size:14p
 <div class="bar"><i id="pb"></i></div><div class="pm" id="pm"></div><main id="m"></main></div>
 <div class="nav" id="nav"><div></div></div>
 <script>
-const TO='grizbil@mail.ru';
+const TO='grizbil@mail.ru',EP='https://formsubmit.co/ajax/'+TO;
 const Q=['Надёжность','Профессионализм','Дружелюбие','Уверенность','Элегантность','Премиальность','Современность','Инновационность','Технологичность','Простота','Забота','Энергия','Динамика','Креативность','Экспертность','Доступность','Роскошь','Натуральность','Индивидуальность','Юмор','Традиционность'];
 const YN=['Да','Нет','Не знаю'];
 const sv=b=>`<svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">${b}</svg>`;
@@ -87,7 +87,7 @@ const S_=[
 {n:'Референсы',d:'Логотипы и образы, на которые стоит ориентироваться.',f:[ln('rl','Ссылки на изображения или сайты',{cm:1}),fi('rs','Загрузить изображения и скриншоты'),a('lk','Какие логотипы нравятся'),a('lw','Что именно нравится'),a('dl','Какие логотипы не нравятся'),a('dw','Что именно не нравится'),a('bn','Решения, которые категорически запрещены')]},
 {n:'Материалы',d:'Файлы, которые помогут дизайнеру.',f:[fi('m1','Существующий логотип'),fi('m2','Брендбук'),fi('m3','Фирменные материалы'),fi('m4','Фотографии'),fi('m5','Другие файлы')]},
 {n:'Итоги',d:'Последний шаг. Оставьте контакты, чтобы дизайнер мог ответить.',f:[a('one','Идеальный логотип одним предложением'),a('ok','Что будет означать, что логотип получился удачным'),a('kn','Что дизайнер должен знать перед началом работы'),t('cn','Ваше имя',{r:1}),{...t('ce','Email',{r:1}),ty:'email'},t('ct','Телефон или мессенджер')]}];
-let S={},step=0,files={},errs={},done=0;
+let S={},step=0,files={},errs={},done=0,sent=0;
 try{const z=JSON.parse(localStorage.getItem('brief')||'{}');S=z.S||{};step=z.step||0}catch(e){}
 const sv_=()=>{try{localStorage.setItem('brief',JSON.stringify({S,step}))}catch(e){}};
 const E=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -105,18 +105,20 @@ return `<div class="card">${h}${errs[k]?`<div class="err">Заполните э�
 function draw(){const s=S_[step];if(done){return fin()}
 jump.innerHTML=S_.map((x,i)=>`<option value="${i}" ${i==step?'selected':''}>${i+1}. ${x.n}</option>`).join('');
 pb.style.width=((step+1)/S_.length*100)+'%';pm.textContent=`Раздел ${step+1} из ${S_.length}. Ответы сохраняются в этом браузере.`;
-m.innerHTML=`<h1>${s.n}</h1><p class="lead">${s.d}</p>`+s.f.map(fld).join('')+(step==S_.length-1?`<div class="note">Файлы отправляются отдельно: после отправки брифа приложите их к письму дизайнеру.</div>`:'');
+m.innerHTML=`<h1>${s.n}</h1><p class="lead">${s.d}</p>`+s.f.map(fld).join('')+(step==S_.length-1?`<div class="note">Загруженные файлы прикрепятся к брифу автоматически. Если файлы большие, лучше отправить их отдельно.</div>`:'');
 nav.firstElementChild.innerHTML=`<button class="btn" id="bk" ${step?'':'disabled'}>Назад</button><button class="btn p" id="nx">${step==S_.length-1?'Отправить бриф':'Продолжить'}</button>`;sv_();window.scrollTo(0,0)}
 function txt(){return 'БРИФ НА ЛОГОТИП\n\n'+S_.map(s=>s.n.toUpperCase()+'\n'+s.f.map(f=>{let v=S[f.k];if(f.y=='l')v=(v||[]).filter(x=>x.u||x.c).map(x=>x.u+(x.c?' — '+x.c:'')).join('; ');else if(f.y=='f')v=(files[f.k]||[]).map(x=>x.n).join(', ')?'(файлы: '+(files[f.k]||[]).map(x=>x.n).join(', ')+')':'';else if(Array.isArray(v))v=v.join(', ');return v?'• '+f.l+': '+v:''}).filter(Boolean).join('\n')).join('\n\n')}
-function fin(){nav.style.display='none';pb.style.width='100%';pm.textContent='';m.innerHTML=`<h1>Спасибо! Бриф отправлен.</h1><p class="lead">Теперь у меня есть представление о вашем бизнесе, его характере, визуальных предпочтениях и ожиданиях от логотипа.</p><p class="lead">Я внимательно изучу ответы и свяжусь с вами для обсуждения дальнейших шагов.</p><div class="card"><b>Передайте ответы дизайнеру</b><p class="h">Письмо откроется в вашей почтовой программе. Если оно не открылось, скопируйте ответы и отправьте любым способом.</p><div class="chips"><a class="btn p" style="text-decoration:none" id="ml" href="#">Открыть письмо</a><button class="btn" id="cp">Скопировать ответы</button><button class="btn" id="ed">Вернуться к ответам</button></div><div id="cs" class="h" role="status"></div></div><div class="note"><b>Для автоматической отправки (настраивает дизайнер):</b> форма работает в браузере, поэтому ответы уходят через почтовую программу клиента, а файлы нужно приложить вручную. Чтобы получать ответы и файлы сразу, подключите сервис приёма форм (Formspree, Getform) или свой сервер и хранилище файлов, затем укажите адрес в константе TO и замените функцию отправки.</div>`;
+function fin(){nav.style.display='none';if(sent){pb.style.width='100%';pm.textContent='';m.innerHTML=`<h1>Спасибо! Бриф отправлен.</h1><p class="lead">Теперь у меня есть представление о вашем бизнесе, его характере, визуальных предпочтениях и ожиданиях от логотипа.</p><p class="lead">Я внимательно изучу ответы и свяжусь с вами для обсуждения дальнейших шагов.</p>`;return}pb.style.width='100%';pm.textContent='';m.innerHTML=`<h1>Не удалось отправить автоматически</h1><p class="lead">Проверьте интернет и попробуйте ещё раз («Вернуться к ответам»), либо отправьте ответы вручную.</p><div class="card"><b>Отправка вручную</b><p class="h">Письмо откроется в вашей почтовой программе. Если оно не открылось, скопируйте ответы и отправьте любым способом.</p><div class="chips"><a class="btn p" style="text-decoration:none" id="ml" href="#">Открыть письмо</a><button class="btn" id="cp">Скопировать ответы</button><button class="btn" id="ed">Вернуться к ответам</button></div><div id="cs" class="h" role="status"></div></div><div class="note"><b>Для автоматической отправки (настраивает дизайнер):</b> форма работает в браузере, поэтому ответы уходят через почтовую программу клиента, а файлы нужно приложить вручную. Чтобы получать ответы и файлы сразу, подключите сервис приёма форм (Formspree, Getform) или свой сервер и хранилище файлов, затем укажите адрес в константе TO и замените функцию отправки.</div>`;
 ml.href='mailto:'+TO+'?subject='+encodeURIComponent('Бриф на логотип: '+(S.name||''))+'&body='+encodeURIComponent(txt().slice(0,1800)+'\n\n(Полные ответы скопированы отдельно)');
 cp.onclick=async()=>{try{await navigator.clipboard.writeText(txt());cs.textContent='Ответы скопированы.'}catch(e){cs.textContent='Не удалось скопировать автоматически.'}};
 ed.onclick=()=>{done=0;nav.style.display='';draw()}}
+async function send(){nx.disabled=true;nx.textContent='Отправляем…';const fd=new FormData();fd.append('_subject','Бриф на логотип: '+(S.name||''));fd.append('_captcha','false');fd.append('name',S.cn||'');fd.append('email',S.ce||'');fd.append('message',txt());let i=0;Object.values(files).flat().forEach(x=>x.f&&fd.append('attachment'+(++i),x.f));
+try{const r=await fetch(EP,{method:'POST',body:fd,headers:{Accept:'application/json'}});const j=await r.json();if(!r.ok||j.success===false||j.success==='false')throw 0;sent=1}catch(e){sent=0}done=1;sv_();draw()}
 function go(n){step=n;draw()}
 function next(){const bad=S_[step].f.filter(f=>f.r&&!(S[f.k]||'').toString().trim());errs={};bad.forEach(f=>errs[f.k]=1);
 if(step==S_.length-1&&!errs.ce&&S.ce&&!/^\S+@\S+\.\S+$/.test(S.ce)){errs.ce=1}
 if(Object.keys(errs).length){draw();const e=document.querySelector('.bad');e&&e.focus();return}
-if(step==S_.length-1){done=1;sv_();draw();return}go(step+1)}
+if(step==S_.length-1)return send();go(step+1)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.id=='nx')return next();if(b.id=='bk')return go(step-1);
 const k=b.dataset.k,v=b.dataset.v;
@@ -127,6 +129,6 @@ if(b.dataset.rm){const q=S[b.dataset.rm]||[];q.splice(+b.dataset.i,1);S[b.datase
 document.addEventListener('input',e=>{const x=e.target;if(x.dataset.k&&!x.dataset.v){S[x.dataset.k]=x.value;x.classList.remove('bad');sv_()}
 if(x.dataset.lk){const q=S[x.dataset.lk]||[{u:'',c:''}];q[+x.dataset.i][x.dataset.p]=x.value;S[x.dataset.lk]=q;sv_()}});
 document.addEventListener('change',e=>{const x=e.target;if(x.id=='jump')return go(+x.value);
-if(x.dataset.fk){files[x.dataset.fk]=[...x.files].map(f=>({n:f.name,u:f.type.startsWith('image/')?URL.createObjectURL(f):''}));draw()}});
+if(x.dataset.fk){files[x.dataset.fk]=[...x.files].map(f=>({n:f.name,f,u:f.type.startsWith('image/')?URL.createObjectURL(f):''}));draw()}});
 draw();
 </script></body></html>
